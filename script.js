@@ -414,7 +414,6 @@ const translations = {
         'suggest.errEmpty': 'Escribe tu mensaje antes de enviarlo.',
         'suggest.errEmail': 'Revisa el correo o déjalo en blanco.',
         'suggest.errSend': 'No se pudo enviar. Intenta de nuevo o escríbenos a ventas@sq3i.com.',
-        'suggest.errActivation': 'El buzón aún no está activado. Revisa el correo de ventas@sq3i.com (también spam) y da clic en «Activate Form».',
         'suggest.errDetail': 'Detalle',
 
         'footer.tagline': 'Ingeniería e Insumos Industriales',
@@ -566,7 +565,6 @@ const translations = {
         'suggest.errEmpty': 'Please write your message before sending.',
         'suggest.errEmail': 'Check the email address or leave it blank.',
         'suggest.errSend': 'Could not send. Please try again or email us at ventas@sq3i.com.',
-        'suggest.errActivation': 'The feedback box is not activated yet. Check the ventas@sq3i.com inbox (and spam) and click "Activate Form".',
         'suggest.errDetail': 'Detail',
 
         'footer.tagline': 'Engineering & Industrial Supplies',
@@ -636,11 +634,11 @@ applyLang(currentLang);
 
 // ============================================
 // Buzón de sugerencias
-// Cada mensaje llega por correo (vía FormSubmit, sin servidor propio).
-// Para cambiar el destinatario, cambia el correo de esta URL.
+// Los mensajes se guardan en el propio sitio (api/sugerencias.js) y se
+// leen en la página privada buzon.sq3i.com (buzon-admin.html).
 // ============================================
 
-const SUGGEST_ENDPOINT = 'https://formsubmit.co/ajax/ventas@sq3i.com';
+const SUGGEST_ENDPOINT = '/api/sugerencias';
 
 const suggestForm = document.getElementById('suggestForm');
 
@@ -688,16 +686,7 @@ if (suggestForm) {
             return;
         }
 
-        const payload = {
-            Tipo: tipo,
-            Nombre: nombre || 'Anónimo',
-            Mensaje: mensaje,
-            _subject: `Buzón SQ-3I: ${tipo}${nombre ? ' de ' + nombre : ''}`,
-            _template: 'table',
-            _captcha: 'false'
-        };
-        // "email" es el campo que FormSubmit usa para "Responder a"
-        if (email) payload.email = email;
+        const payload = { tipo, nombre, email, mensaje, idioma: currentLang };
 
         submitBtn.disabled = true;
         setStatus('suggest.sending');
@@ -712,22 +701,18 @@ if (suggestForm) {
                 body: JSON.stringify(payload)
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok || String(data.success) !== 'true') {
-                throw new Error(data.message || `HTTP ${res.status}`);
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || `HTTP ${res.status}`);
             }
             suggestForm.reset();
             setStatus('suggest.ok', 'ok');
         } catch (err) {
             console.error('Buzón de sugerencias:', err);
+            // Muestra el motivo real para poder diagnosticar
             const reason = String(err && err.message || err);
-            if (/activat/i.test(reason)) {
-                setStatus('suggest.errActivation', 'error');
-            } else {
-                // Muestra el motivo real para poder diagnosticar
-                setStatus('suggest.errSend', 'error');
-                statusEl.removeAttribute('data-i18n');
-                statusEl.textContent += ` (${translations[currentLang]['suggest.errDetail']}: ${reason})`;
-            }
+            setStatus('suggest.errSend', 'error');
+            statusEl.removeAttribute('data-i18n');
+            statusEl.textContent += ` (${translations[currentLang]['suggest.errDetail']}: ${reason})`;
         } finally {
             submitBtn.disabled = false;
         }

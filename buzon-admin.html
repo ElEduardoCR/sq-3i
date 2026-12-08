@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Buzón de sugerencias | SQ-3I</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --text: #1d1d1f;
+            --muted: #6e6e73;
+            --light: #86868b;
+            --border: rgba(0, 0, 0, 0.08);
+            --accent: #0066cc;
+            --accent-hover: #0077ed;
+            --blue: #1d4ed8;
+            --red: #d62828;
+            --yellow: #f4b400;
+            --green: #1a7f37;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+        [hidden] { display: none !important; }
+
+        /* ---------- Acceso ---------- */
+        .login {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 44px 36px 36px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+        }
+        .login-card::before,
+        .topbar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--blue) 0%, var(--red) 60%, var(--yellow) 100%);
+        }
+        .login-logo { height: 72px; width: auto; margin: 0 auto 20px; display: block; }
+        .login h1 { font-size: 24px; letter-spacing: -0.02em; margin-bottom: 6px; }
+        .login p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+        .login input {
+            width: 100%;
+            font: inherit;
+            font-size: 16px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            background: var(--bg);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .login input:focus {
+            outline: none;
+            background: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 11px 20px;
+            border-radius: 999px;
+            transition: background 0.2s, color 0.2s, opacity 0.2s;
+            white-space: nowrap;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+        .btn-ghost { background: white; color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: #ececf0; }
+        .login .btn { width: 100%; padding: 14px; font-size: 16px; }
+        .login .login-error { color: var(--red); font-size: 14px; font-weight: 500; margin: 12px 0 0; min-height: 21px; }
+
+        /* ---------- Panel ---------- */
+        .panel { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+        .topbar {
+            position: relative;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px 24px 20px;
+            margin-bottom: 20px;
+        }
+        .topbar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand img { height: 44px; width: auto; }
+        .brand h1 { font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; }
+        .brand p { font-size: 14px; color: var(--muted); }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+        .chip {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--muted);
+            transition: background 0.2s, color 0.2s;
+        }
+        .chip:hover { color: var(--text); }
+        .chip.active { background: var(--text); color: white; }
+        .chip .count { opacity: 0.65; margin-left: 4px; font-weight: 400; }
+
+        .list { display: flex; flex-direction: column; gap: 14px; }
+        .item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 22px;
+        }
+        .item-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .badge {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .badge-Sugerencia { background: rgba(29, 78, 216, 0.1); color: var(--blue); }
+        .badge-Comentario { background: rgba(110, 110, 115, 0.12); color: #4a4a4f; }
+        .badge-Queja { background: rgba(214, 40, 40, 0.1); color: var(--red); }
+        .badge-Felicitación { background: rgba(26, 127, 55, 0.1); color: var(--green); }
+        .who { font-weight: 600; font-size: 15px; }
+        .when { color: var(--light); font-size: 14px; margin-left: auto; }
+        .msg { white-space: pre-wrap; word-break: break-word; font-size: 16px; color: var(--text); }
+        .item-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+        .reply { color: var(--accent); font-weight: 500; text-decoration: none; }
+        .reply:hover { text-decoration: underline; }
+        .no-email { color: var(--light); }
+        .delete { color: var(--light); font-size: 14px; font-weight: 500; padding: 4px 0; }
+        .delete:hover { color: var(--red); }
+
+        .empty, .status {
+            text-align: center;
+            color: var(--muted);
+            padding: 56px 20px;
+            background: var(--card);
+            border: 1px dashed rgba(0, 0, 0, 0.12);
+            border-radius: 18px;
+        }
+        .status.error { color: var(--red); border-color: rgba(214, 40, 40, 0.3); }
+
+        @media (max-width: 600px) {
+            .panel { padding: 16px 12px 60px; }
+            .topbar { padding: 20px 16px 16px; }
+            .actions { width: 100%; }
+            .actions .btn { flex: 1; padding: 10px 12px; font-size: 14px; }
+            .when { margin-left: 0; width: 100%; }
+            .item { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Acceso con contraseña -->
+    <main class="login" id="loginView">
+        <form class="login-card" id="loginForm">
+            <img src="/logo/logo_color.png" alt="SQ-3I" class="login-logo">
+            <h1>Buzón de sugerencias</h1>
+            <p>Acceso solo para el equipo de SQ-3I.</p>
+            <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required autofocus>
+            <button type="submit" class="btn btn-primary" id="loginBtn">Entrar</button>
+            <p class="login-error" id="loginError" role="alert"></p>
+        </form>
+    </main>
+
+    <!-- Panel de mensajes -->
+    <main class="panel" id="panelView" hidden>
+        <header class="topbar">
+            <div class="topbar-head">
+                <div class="brand">
+                    <img src="/logo/logo_color.png" alt="SQ-3I">
+                    <div>
+                        <h1>Buzón de sugerencias</h1>
+                        <p id="summary">Cargando…</p>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-ghost" id="refreshBtn" type="button">↻ Actualizar</button>
+                    <button class="btn btn-ghost" id="csvBtn" type="button">Descargar Excel (CSV)</button>
+                    <button class="btn btn-ghost" id="logoutBtn" type="button">Salir</button>
+                </div>
+            </div>
+            <nav class="filters" id="filters" aria-label="Filtrar por tipo"></nav>
+        </header>
+
+        <section class="list" id="list" aria-live="polite"></section>
+    </main>
+
+    <script>
+    (() => {
+        const API = '/api/sugerencias';
+        const STORAGE_KEY = 'sq3i-buzon-clave';
+        const TIPOS = ['Sugerencia', 'Comentario', 'Queja', 'Felicitación'];
+
+        const $ = id => document.getElementById(id);
+        const loginView = $('loginView');
+        const panelView = $('panelView');
+        const listEl = $('list');
+
+        let clave = localStorage.getItem(STORAGE_KEY) || '';
+        let items = [];
+        let filtro = 'Todos';
+
+        const fechaFmt = new Intl.DateTimeFormat('es-MX', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: 'America/Chihuahua'
+        });
+
+        async function api(method, query = '') {
+            const res = await fetch(API + query, {
+                method,
+                headers: { 'x-buzon-clave': clave },
+                cache: 'no-store'
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401) {
+                const err = new Error('Contraseña incorrecta');
+                err.unauthorized = true;
+                throw err;
+            }
+            if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
+            return data;
+        }
+
+        // ---------- Acceso ----------
+
+        function mostrarLogin(mensaje = '') {
+            panelView.hidden = true;
+            loginView.hidden = false;
+            $('loginError').textContent = mensaje;
+            $('clave').value = '';
+            $('clave').focus();
+        }
+
+        $('loginForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            clave = $('clave').value.trim();
+            if (!clave) return;
+            const btn = $('loginBtn');
+            btn.disabled = true;
+            $('loginError').textContent = '';
+            try {
+                await cargar();
+                localStorage.setItem(STORAGE_KEY, clave);
+            } catch (err) {
+                $('loginError').textContent = err.unauthorized
+                    ? 'Contraseña incorrecta.'
+                    : 'No se pudo conectar: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        $('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            clave = '';
+            items = [];
+            mostrarLogin();
+        });
+
+        // ---------- Carga y pintado ----------
+
+        async function cargar() {
+            const data = await api('GET');
+            items = data.items || [];
+            loginView.hidden = true;
+            panelView.hidden = false;
+            pintar();
+        }
+
+        async function actualizar() {
+            const btn = $('refreshBtn');
+            btn.disabled = true;
+            try {
+                await cargar();
+            } catch (err) {
+                if (err.unauthorized) return mostrarLogin('La contraseña cambió. Vuelve a entrar.');
+                listEl.innerHTML = '';
+                const p = document.createElement('p');
+                p.className = 'status error';
+                p.textContent = 'No se pudieron cargar los mensajes: ' + err.message;
+                listEl.appendChild(p);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function pintar() {
+            const total = items.length;
+            const nuevos7 = items.filter(i => Date.now() - new Date(i.fecha) < 7 * 864e5).length;
+            $('summary').textContent = total === 0
+                ? 'Sin mensajes todavía'
+                : `${total} mensaje${total === 1 ? '' : 's'} · ${nuevos7} en los últimos 7 días`;
+
+            // Filtros
+            const filtersEl = $('filters');
+            filtersEl.innerHTML = '';
+            ['Todos', ...TIPOS].forEach(tipo => {
+                const n = tipo === 'Todos' ? total : items.filter(i => i.tipo === tipo).length;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'chip' + (filtro === tipo ? ' active' : '');
+                b.textContent = tipo;
+                const c = document.createElement('span');
+                c.className = 'count';
+                c.textContent = n;
+                b.appendChild(c);
+                b.addEventListener('click', () => { filtro = tipo; pintar(); });
+                filtersEl.appendChild(b);
+            });
+
+            // Lista
+            listEl.innerHTML = '';
+            const visibles = filtro === 'Todos' ? items : items.filter(i => i.tipo === filtro);
+            if (visibles.length === 0) {
+                const p = document.createElement('p');
+                p.className = 'empty';
+                p.textContent = total === 0
+                    ? 'Aún no hay mensajes. Cuando alguien use el buzón del sitio, aparecerá aquí.'
+                    : 'No hay mensajes de este tipo.';
+                listEl.appendChild(p);
+                return;
+            }
+            visibles.forEach(item => listEl.appendChild(tarjeta(item)));
+        }
+
+        // Todo el contenido del usuario se pinta con textContent (nunca innerHTML)
+        function tarjeta(item) {
+            const art = document.createElement('article');
+            art.className = 'item';
+
+            const head = document.createElement('div');
+            head.className = 'item-head';
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-' + (TIPOS.includes(item.tipo) ? item.tipo : 'Comentario');
+            badge.textContent = item.tipo || 'Mensaje';
+            const who = document.createElement('span');
+            who.className = 'who';
+            who.textContent = item.nombre || 'Anónimo';
+            const when = document.createElement('time');
+            when.className = 'when';
+            when.dateTime = item.fecha;
+            when.textContent = item.fecha ? fechaFmt.format(new Date(item.fecha)) : '';
+            head.append(badge, who, when);
+
+            const msg = document.createElement('p');
+            msg.className = 'msg';
+            msg.textContent = item.mensaje || '';
+
+            const foot = document.createElement('div');
+            foot.className = 'item-foot';
+            if (item.email) {
+                const a = document.createElement('a');
+                a.className = 'reply';
+                a.href = 'mailto:' + encodeURIComponent(item.email).replace(/%40/g, '@') +
+                    '?subject=' + encodeURIComponent('Re: tu ' + (item.tipo || 'mensaje').toLowerCase() + ' para SQ-3I');
+                a.textContent = 'Responder a ' + item.email;
+                foot.appendChild(a);
+            } else {
+                const s = document.createElement('span');
+                s.className = 'no-email';
+                s.textContent = 'Sin correo de contacto';
+                foot.appendChild(s);
+            }
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'delete';
+            del.textContent = 'Borrar';
+            del.addEventListener('click', () => borrar(item, del));
+            foot.appendChild(del);
+
+            art.append(head, msg, foot);
+            return art;
+        }
+
+        async function borrar(item, btn) {
+            if (!confirm('¿Borrar este mensaje? No se puede deshacer.')) return;
+            btn.disabled = true;
+            try {
+                await api('DELETE', '?id=' + encodeURIComponent(item.id));
+                items = items.filter(i => i.id !== item.id);
+                pintar();
+            } catch (err) {
+                if (err.unauthorized) return mostrarLogin('La contraseña cambió. Vuelve a entrar.');
+                alert('No se pudo borrar: ' + err.message);
+                btn.disabled = false;
+            }
+        }
+
+        // ---------- Exportar a CSV (abre en Excel) ----------
+
+        $('csvBtn').addEventListener('click', () => {
+            const celda = v => {
+                let s = String(v ?? '');
+                if (/^[=+\-@]/.test(s)) s = "'" + s; // evita fórmulas en Excel
+                return '"' + s.replace(/"/g, '""') + '"';
+            };
+            const filas = [['Fecha', 'Tipo', 'Nombre', 'Correo', 'Mensaje']]
+                .concat(items.map(i => [
+                    i.fecha ? fechaFmt.format(new Date(i.fecha)) : '',
+                    i.tipo, i.nombre || 'Anónimo', i.email, i.mensaje
+                ]));
+            const csv = '﻿' + filas.map(f => f.map(celda).join(',')).join('\r\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'buzon-sq3i-' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        $('refreshBtn').addEventListener('click', actualizar);
+
+        // ---------- Inicio ----------
+        if (clave) {
+            cargar().catch(err => mostrarLogin(err.unauthorized ? '' : 'No se pudo conectar: ' + err.message));
+        } else {
+            mostrarLogin();
+        }
+    })();
+    </script>
+</body>
+</html>
