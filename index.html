@@ -21,6 +21,7 @@
                 <li><a href="#calidad" data-section="calidad" data-i18n="nav.quality">Calidad</a></li>
                 <li><a href="#clientes" data-section="clientes" data-i18n="nav.clients">Clientes</a></li>
                 <li><a href="#contacto" data-section="contacto" data-i18n="nav.contact">Contacto</a></li>
+                <li><a href="#buzon" data-section="buzon" data-i18n="nav.suggest">Buzón</a></li>
             </ul>
             <div class="nav-lang-item">
                 <button class="nav-lang-btn" id="langToggle" aria-label="Change language">
@@ -472,6 +473,61 @@
                     <img src="instalaciones/6.jpeg" alt="Instalaciones SQ-3I" class="slide" loading="lazy">
                     <div class="slideshow-dots" id="slideshowDots" aria-hidden="true"></div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="buzon" class="section section-suggest">
+        <div class="container">
+            <div class="quality-block suggest-block reveal">
+                <div class="suggest-intro">
+                    <div class="quality-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            <path d="M8 9h8"/>
+                            <path d="M8 13h5"/>
+                        </svg>
+                    </div>
+                    <p class="quality-eyebrow" data-i18n="suggest.eyebrow">Buzón de sugerencias</p>
+                    <h2 class="quality-title" data-i18n="suggest.title" data-i18n-html>Tu opinión nos<br><span class="text-gradient">ayuda a mejorar.</span></h2>
+                    <p class="suggest-copy" data-i18n="suggest.copy">Déjanos una sugerencia, comentario o queja sobre nuestros productos y servicio. Leemos cada mensaje como parte de nuestra mejora continua. Puedes enviarlo de forma anónima.</p>
+                </div>
+
+                <form class="suggest-form" id="suggestForm" novalidate>
+                    <div class="form-row">
+                        <label class="form-field">
+                            <span data-i18n="suggest.name" data-i18n-html>Nombre <em>(opcional)</em></span>
+                            <input type="text" name="nombre" maxlength="100" autocomplete="name">
+                        </label>
+                        <label class="form-field">
+                            <span data-i18n="suggest.email" data-i18n-html>Correo <em>(opcional, si quieres respuesta)</em></span>
+                            <input type="email" name="email" maxlength="150" autocomplete="email">
+                        </label>
+                    </div>
+
+                    <label class="form-field">
+                        <span data-i18n="suggest.type">Tipo</span>
+                        <select name="tipo">
+                            <option value="Sugerencia" data-i18n="suggest.typeSuggestion">Sugerencia</option>
+                            <option value="Comentario" data-i18n="suggest.typeComment">Comentario</option>
+                            <option value="Queja" data-i18n="suggest.typeComplaint">Queja</option>
+                            <option value="Felicitación" data-i18n="suggest.typePraise">Felicitación</option>
+                        </select>
+                    </label>
+
+                    <label class="form-field">
+                        <span data-i18n="suggest.message">Mensaje</span>
+                        <textarea name="mensaje" rows="6" maxlength="2000" required data-i18n-placeholder="suggest.placeholder" placeholder="Cuéntanos qué podemos mejorar…"></textarea>
+                    </label>
+
+                    <!-- Trampa para bots: los humanos no la ven -->
+                    <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                    <div class="suggest-actions">
+                        <button type="submit" class="btn-primary" data-i18n="suggest.submit">Enviar sugerencia</button>
+                        <p class="suggest-status" id="suggestStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
             </div>
         </div>
     </section>

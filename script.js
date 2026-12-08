@@ -277,6 +277,7 @@ const translations = {
         'nav.quality': 'Calidad',
         'nav.clients': 'Clientes',
         'nav.contact': 'Contacto',
+        'nav.suggest': 'Buzón',
 
         'hero.line1': 'Ingeniería',
         'hero.line2': 'e Insumos Industriales',
@@ -395,6 +396,25 @@ const translations = {
         'facility.copy': 'Conoce nuestras instalaciones en Chihuahua, desde donde coordinamos el suministro de cada embalaje, etiqueta y estructura con la calidad que distingue a SQ-3I.',
         'facility.cta': 'Ver en Google Maps →',
 
+        'suggest.eyebrow': 'Buzón de sugerencias',
+        'suggest.title': 'Tu opinión nos<br><span class="text-gradient">ayuda a mejorar.</span>',
+        'suggest.copy': 'Déjanos una sugerencia, comentario o queja sobre nuestros productos y servicio. Leemos cada mensaje como parte de nuestra mejora continua. Puedes enviarlo de forma anónima.',
+        'suggest.name': 'Nombre <em>(opcional)</em>',
+        'suggest.email': 'Correo <em>(opcional, si quieres respuesta)</em>',
+        'suggest.type': 'Tipo',
+        'suggest.typeSuggestion': 'Sugerencia',
+        'suggest.typeComment': 'Comentario',
+        'suggest.typeComplaint': 'Queja',
+        'suggest.typePraise': 'Felicitación',
+        'suggest.message': 'Mensaje',
+        'suggest.placeholder': 'Cuéntanos qué podemos mejorar…',
+        'suggest.submit': 'Enviar sugerencia',
+        'suggest.sending': 'Enviando…',
+        'suggest.ok': '¡Gracias! Recibimos tu mensaje.',
+        'suggest.errEmpty': 'Escribe tu mensaje antes de enviarlo.',
+        'suggest.errEmail': 'Revisa el correo o déjalo en blanco.',
+        'suggest.errSend': 'No se pudo enviar. Intenta de nuevo o escríbenos a ventas@sq3i.com.',
+
         'footer.tagline': 'Ingeniería e Insumos Industriales',
         'footer.copy': '© 2026 SQ-3I. Todos los derechos reservados.',
         'footer.location': 'Chihuahua, México'
@@ -407,6 +427,7 @@ const translations = {
         'nav.quality': 'Quality',
         'nav.clients': 'Clients',
         'nav.contact': 'Contact',
+        'nav.suggest': 'Feedback',
 
         'hero.line1': 'Engineering',
         'hero.line2': '& Industrial Supplies',
@@ -525,6 +546,25 @@ const translations = {
         'facility.copy': 'Visit our facilities in Chihuahua, where we coordinate the supply of every package, label, and structure with the quality that defines SQ-3I.',
         'facility.cta': 'Open in Google Maps →',
 
+        'suggest.eyebrow': 'Feedback box',
+        'suggest.title': 'Your feedback<br><span class="text-gradient">helps us improve.</span>',
+        'suggest.copy': 'Leave us a suggestion, comment, or complaint about our products and service. We read every message as part of our continuous improvement. You can send it anonymously.',
+        'suggest.name': 'Name <em>(optional)</em>',
+        'suggest.email': 'Email <em>(optional, if you want a reply)</em>',
+        'suggest.type': 'Type',
+        'suggest.typeSuggestion': 'Suggestion',
+        'suggest.typeComment': 'Comment',
+        'suggest.typeComplaint': 'Complaint',
+        'suggest.typePraise': 'Compliment',
+        'suggest.message': 'Message',
+        'suggest.placeholder': 'Tell us what we can improve…',
+        'suggest.submit': 'Send feedback',
+        'suggest.sending': 'Sending…',
+        'suggest.ok': 'Thank you! We received your message.',
+        'suggest.errEmpty': 'Please write your message before sending.',
+        'suggest.errEmail': 'Check the email address or leave it blank.',
+        'suggest.errSend': 'Could not send. Please try again or email us at ventas@sq3i.com.',
+
         'footer.tagline': 'Engineering & Industrial Supplies',
         'footer.copy': '© 2026 SQ-3I. All rights reserved.',
         'footer.location': 'Chihuahua, Mexico'
@@ -557,6 +597,11 @@ function applyLang(lang) {
         }
     });
 
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const value = dict[el.getAttribute('data-i18n-placeholder')];
+        if (value !== undefined) el.placeholder = value;
+    });
+
     if (langFlag) {
         langFlag.textContent = FLAGS[lang];
         langFlag.classList.remove('flip');
@@ -584,3 +629,95 @@ langToggle?.addEventListener('click', (e) => {
 
 // Aplica idioma inicial
 applyLang(currentLang);
+
+// ============================================
+// Buzón de sugerencias
+// Cada mensaje llega por correo (vía FormSubmit, sin servidor propio).
+// Para cambiar el destinatario, cambia el correo de esta URL.
+// ============================================
+
+const SUGGEST_ENDPOINT = 'https://formsubmit.co/ajax/ventas@sq3i.com';
+
+const suggestForm = document.getElementById('suggestForm');
+
+if (suggestForm) {
+    const statusEl = document.getElementById('suggestStatus');
+    const submitBtn = suggestForm.querySelector('button[type="submit"]');
+
+    // El estado usa data-i18n para que también cambie de idioma
+    const setStatus = (key, type = '') => {
+        statusEl.className = 'suggest-status' + (type ? ` is-${type}` : '');
+        if (!key) {
+            statusEl.removeAttribute('data-i18n');
+            statusEl.textContent = '';
+            return;
+        }
+        statusEl.setAttribute('data-i18n', key);
+        statusEl.textContent = translations[currentLang][key];
+    };
+
+    suggestForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Bot detectado: fingimos éxito sin enviar nada
+        if (suggestForm.elements._honey.value) {
+            suggestForm.reset();
+            setStatus('suggest.ok', 'ok');
+            return;
+        }
+
+        const nombre = suggestForm.elements.nombre.value.trim();
+        const emailInput = suggestForm.elements.email;
+        const email = emailInput.value.trim();
+        const tipo = suggestForm.elements.tipo.value;
+        const mensajeInput = suggestForm.elements.mensaje;
+        const mensaje = mensajeInput.value.trim();
+
+        if (!mensaje) {
+            setStatus('suggest.errEmpty', 'error');
+            mensajeInput.focus();
+            return;
+        }
+        if (email && !emailInput.checkValidity()) {
+            setStatus('suggest.errEmail', 'error');
+            emailInput.focus();
+            return;
+        }
+
+        const payload = {
+            Tipo: tipo,
+            Nombre: nombre || 'Anónimo',
+            Mensaje: mensaje,
+            _subject: `Buzón SQ-3I: ${tipo}${nombre ? ' de ' + nombre : ''}`,
+            _template: 'table',
+            _captcha: 'false'
+        };
+        // "email" es el campo que FormSubmit usa para "Responder a"
+        if (email) payload.email = email;
+
+        submitBtn.disabled = true;
+        setStatus('suggest.sending');
+
+        try {
+            const res = await fetch(SUGGEST_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || String(data.success) !== 'true') {
+                throw new Error(data.message || `HTTP ${res.status}`);
+            }
+            suggestForm.reset();
+            setStatus('suggest.ok', 'ok');
+        } catch (err) {
+            console.error('Buzón de sugerencias:', err);
+            setStatus('suggest.errSend', 'error');
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+}
